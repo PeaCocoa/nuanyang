@@ -1,0 +1,7 @@
+{
+  "versionCode": 9,
+  "versionName": "1.5.0",
+  "apkUrl": "https://github.com/PeaCocoa/nuanyang/releases/download/v1.5.0/nuanyang-v1.5.0.apk",
+  "changelog": "新增客户端自更新与桌面图标随版本更新；修复图标描边裁切",
+  "force": false
+}

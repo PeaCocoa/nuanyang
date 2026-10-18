@@ -6,7 +6,7 @@
 
 // === 配置 ===
 const DATA_URL = "data/videos.json";
-const CODE_VERSION = "2026-10-06 22:20"; // 代码更新时间（手动维护）
+const CODE_VERSION = "2026-10-18 12:30"; // 代码更新时间（手动维护）
 const BATCH_DEFAULT = 6;
 const STORAGE_KEYS = {
     font: "nuanyang-font",
@@ -2346,6 +2346,103 @@ if (changelogModalOverlay) {
 {
     const el = document.getElementById('updateTime');
     if (el) el.textContent = '最近更新：' + CODE_VERSION;
+}
+
+// === 客户端自更新（仅 APK 原生壳显示，纯浏览器隐藏）===
+{
+    const cvRow = document.getElementById('clientVersionRow');
+    const cuRow = document.getElementById('checkUpdateRow');
+    const cvDesc = document.getElementById('clientVersionDesc');
+    const cuDesc = document.getElementById('checkUpdateDesc');
+    const cuBtn = document.getElementById('checkUpdateBtn');
+    // 判断是否 APK 原生壳：桥接对象存在即可
+    const isNative = !!(window.AndroidUpdateBridge
+        || (window.__NY_CLIENT_INFO__ && window.__NY_CLIENT_INFO__.native));
+
+    let pendingNewVersion = null; // 发现的新版本号，供按钮切换为"立即更新"
+
+    function fillClientVersion() {
+        if (!isNative) return;
+        let vn = '', vc = '';
+        try {
+            if (window.AndroidUpdateBridge && window.AndroidUpdateBridge.getVersion) {
+                const info = JSON.parse(window.AndroidUpdateBridge.getVersion());
+                vn = info.versionName || ''; vc = info.versionCode || '';
+            } else if (window.__NY_CLIENT_INFO__) {
+                vn = window.__NY_CLIENT_INFO__.versionName || '';
+                vc = window.__NY_CLIENT_INFO__.versionCode || '';
+            }
+        } catch (e) {}
+        if (cvDesc) cvDesc.textContent = vn ? ('v' + vn + (vc ? ' (' + vc + ')' : '')) : '当前版本';
+    }
+
+    function showUpdateRows() {
+        if (!isNative) return;
+        if (cvRow) cvRow.style.display = '';
+        if (cuRow) cuRow.style.display = '';
+        fillClientVersion();
+    }
+
+    // 暴露给原生壳：每次打开设置时刷新版本显示
+    window.__nyRefreshUpdateUI = function () { showUpdateRows(); };
+
+    // 原生壳回传的更新状态
+    window.__onUpdateResult = function (r) {
+        if (!r || !r.state) return;
+        const st = r.state, detail = r.detail || '';
+        if (st === 'checking') {
+            if (cuDesc) cuDesc.textContent = '正在检查…';
+            if (cuBtn) { cuBtn.textContent = '检查中'; cuBtn.disabled = true; }
+        } else if (st === 'latest') {
+            pendingNewVersion = null;
+            if (cuDesc) cuDesc.textContent = '已是最新版本';
+            if (cuBtn) { cuBtn.textContent = '检查'; cuBtn.disabled = false; }
+        } else if (st === 'new') {
+            const parts = detail.split('|');
+            const name = parts[0] || '';
+            const clog = parts.slice(2).join('|') || '';
+            pendingNewVersion = name;
+            if (cuDesc) cuDesc.textContent = ('发现新版本 v' + name + (clog ? '：' + clog : ''));
+            if (cuBtn) { cuBtn.textContent = '立即更新'; cuBtn.disabled = false; }
+            showToast('发现新版本 v' + name);
+        } else if (st === 'downloading') {
+            if (cuDesc) cuDesc.textContent = '下载中 ' + detail + '%';
+            if (cuBtn) { cuBtn.textContent = '下载中'; cuBtn.disabled = true; }
+        } else if (st === 'downloaded') {
+            if (cuDesc) cuDesc.textContent = '下载完成，请在弹出窗口确认安装';
+            if (cuBtn) { cuBtn.textContent = '检查'; cuBtn.disabled = false; }
+        } else if (st === 'needPermission') {
+            if (cuDesc) cuDesc.textContent = '请在系统设置中允许「安装未知应用」后重试';
+            if (cuBtn) { cuBtn.textContent = '重试更新'; cuBtn.disabled = false; }
+            pendingNewVersion = pendingNewVersion || '';
+        } else if (st === 'failed') {
+            if (cuDesc) cuDesc.textContent = detail || '更新失败，请稍后重试';
+            if (cuBtn) { cuBtn.textContent = '重试'; cuBtn.disabled = false; }
+        }
+    };
+
+    if (cuBtn) {
+        cuBtn.addEventListener('click', function () {
+            if (!isNative || !window.AndroidUpdateBridge) return;
+            // 已有待更新版本 -> 直接下载；否则先检查
+            if (pendingNewVersion !== null && cuBtn.textContent.indexOf('更新') >= 0) {
+                cuDesc.textContent = '准备下载…';
+                window.AndroidUpdateBridge.startUpdate();
+            } else {
+                window.AndroidUpdateBridge.checkUpdate();
+            }
+        });
+    }
+
+    // 监听设置面板打开（覆盖 header 按钮与「我的」入口两种打开路径）
+    if (settingsPanel && typeof MutationObserver !== 'undefined') {
+        const mo = new MutationObserver(function () {
+            if (settingsPanel.classList.contains('active')) showUpdateRows();
+        });
+        mo.observe(settingsPanel, { attributes: true, attributeFilter: ['class'] });
+    }
+    // 初次也尝试显示（若已在 APK 内）
+    showUpdateRows();
 }
 
 // === 搜索功能 ===

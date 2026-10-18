@@ -296,6 +296,21 @@
                     <svg id="changelogArrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--mute);transition:transform 0.3s;flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>
                 </div>
 
+                <div class="settings-row" id="clientVersionRow" style="display:none;">
+                    <div class="settings-row-label">
+                        <span class="settings-row-name">客户端版本</span>
+                        <span class="settings-row-desc" id="clientVersionDesc">—</span>
+                    </div>
+                </div>
+
+                <div class="settings-row" id="checkUpdateRow" style="display:none;">
+                    <div class="settings-row-label">
+                        <span class="settings-row-name">检查更新</span>
+                        <span class="settings-row-desc" id="checkUpdateDesc">检查是否有新版本</span>
+                    </div>
+                    <button class="settings-action-btn" id="checkUpdateBtn" type="button">检查</button>
+                </div>
+
                 <div class="settings-row">
                     <div class="settings-row-label">
                         <span class="settings-row-name">展示页</span>
@@ -625,11 +640,11 @@
         </button>
     </nav>
 
-    <script src="js/app.js?v=74"></script>
+    <script src="js/app.js?v=75"></script>
     <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
-            navigator.serviceWorker.register('/sw.js?v=74').catch(function(){});
+            navigator.serviceWorker.register('/sw.js?v=75').catch(function(){});
         });
     }
     </script>
