@@ -19,7 +19,7 @@ import socketserver
 # 添加项目根目录到 path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from crawler.config import load_upmasters, VIDEOS_FILE, UPMASTERS_FILE
+from crawler.config import load_upmasters, VIDEOS_FILE, UPMASTERS_FILE, GIT
 import crawler.status as status
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -95,13 +95,13 @@ def _cloud_git_push():
     try:
         for attempt in range(3):
             try:
-                subprocess.run(["git", "add", os.path.relpath(CLOUD_FILE, BASE_DIR)],
+                subprocess.run([GIT, "add", os.path.relpath(CLOUD_FILE, BASE_DIR)],
                                cwd=BASE_DIR, capture_output=True, text=True, timeout=30)
                 result = subprocess.run(
-                    ["git", "commit", "-m", f"云控配置更新 {time.strftime('%Y-%m-%d %H:%M')}"],
+                    [GIT, "commit", "-m", f"云控配置更新 {time.strftime('%Y-%m-%d %H:%M')}"],
                     cwd=BASE_DIR, capture_output=True, text=True, timeout=30)
                 result = subprocess.run(
-                    ["git", "push", "origin", "main"],
+                    [GIT, "push", "origin", "main"],
                     cwd=BASE_DIR, capture_output=True, text=True, timeout=60)
                 if result.returncode == 0:
                     print("[云控] 推送成功")

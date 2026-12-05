@@ -17,6 +17,23 @@ MAX_VIDEOS_TOTAL = 800     # 视频总数上限
 REQUEST_DELAY = 5          # UP主之间的请求间隔（秒）
 SEARCH_PAGE_DELAY = 8      # 翻页间隔（秒），避免触发B站频率风控
 
+# git 可执行文件：本机 git 是灵犀便携版，不在系统 PATH。
+# 直接双击 bat / 开机自启时 PATH 里没有它，用裸 "git" 会报 WinError 2。
+# 这里按优先级探测常见位置，找不到再回退裸 "git"（其他机器正常装 Git 的情况）。
+def _find_git():
+    candidates = [
+        os.path.join(os.environ.get("APPDATA", ""),
+                     "WPS 灵犀", "portable-git", "PortableGit", "mingw64", "bin", "git.exe"),
+        r"C:\Program Files\Git\bin\git.exe",
+        r"C:\Program Files\Git\cmd\git.exe",
+    ]
+    for p in candidates:
+        if p and os.path.isfile(p):
+            return p
+    return "git"
+
+GIT = _find_git()
+
 def load_upmasters() -> list:
     """
     加载 UP主配置（支持多分类）

@@ -13,7 +13,7 @@ import sys
 # 添加项目根目录到 path
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-from crawler.config import load_upmasters, VIDEOS_FILE, MAX_VIDEOS_TOTAL, SEARCH_PAGES, REQUEST_DELAY, SEARCH_PAGE_DELAY
+from crawler.config import load_upmasters, VIDEOS_FILE, MAX_VIDEOS_TOTAL, SEARCH_PAGES, REQUEST_DELAY, SEARCH_PAGE_DELAY, GIT
 from crawler.bilibili import BiliCrawler
 import crawler.status as status
 
@@ -344,16 +344,16 @@ def git_push():
         try:
             log(f"[GIT] 推送数据 (第{attempt+1}次尝试)...")
             subprocess.run(
-                ["git", "add", "-A"],
+                [GIT, "add", "-A"],
                 cwd=BASE_DIR, capture_output=True, text=True, timeout=30
             )
             result = subprocess.run(
-                ["git", "commit", "-m", f"自动更新视频数据 {time.strftime('%Y-%m-%d %H:%M')}"],
+                [GIT, "commit", "-m", f"自动更新视频数据 {time.strftime('%Y-%m-%d %H:%M')}"],
                 cwd=BASE_DIR, capture_output=True, text=True, timeout=30
             )
             # 直接用 origin remote（URL中已内嵌Token）
             result = subprocess.run(
-                ["git", "push", "origin", "main"],
+                [GIT, "push", "origin", "main"],
                 cwd=BASE_DIR, capture_output=True, text=True, timeout=60
             )
             if result.returncode == 0:
