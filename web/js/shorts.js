@@ -343,7 +343,7 @@
     // === 返回按钮 ===
     backBtn.addEventListener("click", () => {
         // 如果有referrer就返回，否则跳首页
-        if (document.referrer && document.referrer.includes("peacocoa.github.io")) {
+        if (document.referrer && (document.referrer.includes("nuanyangsp.pages.dev") || document.referrer.includes("peacocoa.github.io"))) {
             history.back();
         } else {
             window.location.href = "index.html";

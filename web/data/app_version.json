@@ -1,7 +1,7 @@
 {
-  "versionCode": 9,
-  "versionName": "1.5.0",
-  "apkUrl": "https://github.com/PeaCocoa/nuanyang/releases/download/v1.5.0/nuanyang-v1.5.0.apk",
-  "changelog": "新增客户端自更新与桌面图标随版本更新；修复图标描边裁切",
+  "versionCode": 10,
+  "versionName": "1.5.1",
+  "apkUrl": "https://github.com/PeaCocoa/nuanyang/releases/download/v1.5.1/nuanyang-v1.5.1.apk",
+  "changelog": "主站迁至新域名，打开更快更稳定；小组件同步切换新域名",
   "force": false
 }
